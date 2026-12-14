@@ -60,6 +60,14 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .countdown.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .countdown.reset{color:var(--accent)}
 .countdown.off,.countdown.idle{color:var(--faint)}
+.today-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px}
+.today-date{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.today-date b{font-weight:650;color:var(--muted)}
+.wx{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0}
+.wx .wx-ico{font-size:17px;line-height:1}
+.wx .wx-t{font-family:var(--font-mono);font-size:12.5px}
+.wx .wx-t .hi{color:var(--text)}
+@media (max-width:340px){.wx .wx-label{display:none}}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);font-size:12.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -458,6 +466,45 @@ function updateCountdown(){
   document.querySelectorAll("[data-cd]").forEach(el => { if (el.textContent !== c.text) el.textContent = c.text; el.className = "countdown " + c.cls; });
 }
 
+/* ---------- Date and weather strip (Open-Meteo, no key; cached per day on this device) ---------- */
+const WX_PLACE = {name:"Majadahonda", lat:40.4731, lon:-3.8722, tz:"Europe/Madrid"};
+const LS_WX = "checklist-dashboard-weather";
+const WX_CODES = [
+  [[0],"Sunny","☀️"],[[1],"Mostly sunny","🌤️"],[[2],"Partly cloudy","⛅"],[[3],"Cloudy","☁️"],
+  [[45,48],"Fog","🌫️"],[[51,53,55,56,57],"Drizzle","🌦️"],[[61,63,66],"Rain","🌧️"],[[65,67],"Heavy rain","🌧️"],
+  [[71,73,77],"Snow","🌨️"],[[75],"Heavy snow","❄️"],[[80,81],"Showers","🌦️"],[[82],"Heavy showers","🌧️"],
+  [[85,86],"Snow showers","🌨️"],[[95],"Thunderstorm","⛈️"],[[96,99],"Thunderstorm, hail","⛈️"]
+];
+const wxInfo = c => { const m = WX_CODES.find(x => x[0].includes(c)); return m ? {label:m[1], ico:m[2]} : {label:"", ico:"🌡️"}; };
+const ymdLocal = (d = new Date()) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+let WX = null; try { WX = JSON.parse(localStorage.getItem(LS_WX) || "null"); } catch (e) {}
+let wxLoading = false;
+function wxToday(){ return WX && WX.day === ymdLocal() ? WX : null; }
+async function loadWeather(force){
+  const w = wxToday();
+  if (wxLoading || (!force && w && Date.now() - w.at < 3 * 3600000)) return;
+  wxLoading = true;
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX_PLACE.lat}&longitude=${WX_PLACE.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(WX_PLACE.tz)}&forecast_days=2`;
+    const r = await fetch(u, {cache:"no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(), d = j.daily, i = Math.max(0, d.time.indexOf(ymdLocal()));
+    WX = {day:d.time[i], at:Date.now(), code:d.weather_code[i], max:Math.round(d.temperature_2m_max[i]), min:Math.round(d.temperature_2m_min[i])};
+    try { localStorage.setItem(LS_WX, JSON.stringify(WX)); } catch (e) {}
+  } catch (e) {} finally { wxLoading = false; updateWeather(); }
+}
+function todayHTML(){
+  const d = new Date();
+  const wd = d.toLocaleDateString("en-GB", {weekday:"long"}), mo = d.toLocaleDateString("en-GB", {month:"long"});
+  return `<div class="today-row"><span class="today-date">${wd} <b>${d.getDate()} ${mo}</b></span><span class="wx" data-wx></span></div>`;
+}
+function updateWeather(){
+  const w = wxToday();
+  const html = w ? (() => { const x = wxInfo(w.code); return `<span class="wx-ico">${x.ico}</span><span class="wx-label">${x.label}</span><span class="wx-t">${w.min}° / <span class="hi">${w.max}°C</span></span>`; })()
+    : `<span class="wx-t">${wxLoading ? "Loading weather" : navigator.onLine === false ? "Weather offline" : ""}</span>`;
+  document.querySelectorAll("[data-wx]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; el.title = w ? WX_PLACE.name + " · min / max" : ""; });
+}
+
 /* ---------- Rendering ---------- */
 const app = document.getElementById("app");
 const layer = document.getElementById("layer");
@@ -483,6 +530,7 @@ function render(){
   if (view.screen !== "home" && !getList(view.id)) view = {screen:"home"};
   app.innerHTML = view.screen === "home" ? homeHTML() : view.screen === "list" ? listHTML(getList(view.id)) : editHTML(getList(view.id));
   updateCountdown();
+  updateWeather();
   if (focus) { const el = document.getElementById(focus.id); if (el) { el.focus({preventScroll:true}); try { if (focus.s != null) el.setSelectionRange(focus.s, focus.e); } catch (e) {} } }
 }
 
@@ -490,6 +538,7 @@ function homeHTML(){
   const open = S.lists.reduce((n, l) => n + pendingOf(l).length, 0);
   const syncText = sync === "cloud" ? "Synced" : sync === "connecting" ? "Connecting" : sync === "readonly" ? "Read only" : "This device only";
   const head = `<header class="bar"><div class="gutter">
+    ${todayHTML()}
     <div class="bar-row">
       <div class="bar-title"><h1>Checklists</h1></div>
       <div class="bar-actions">
@@ -532,6 +581,7 @@ function listHTML(l){
   if (done.length) body += (pend.length ? `<div class="divider" data-id="__div">Done · ${done.length}</div>` : `<div class="alldone" data-id="__div">All done</div>`) + done.map(pill).join("");
   if (!n) body = `<div class="empty"><h2>No items yet</h2><p>Add items in edit mode.</p><button class="btn primary" data-action="edit">Edit checklist</button></div>`;
   return `<header class="bar"><div class="gutter">
+    ${todayHTML()}
     <div class="bar-row">
       <button class="iconbtn back" data-action="home" aria-label="Back to dashboard" title="Dashboard">${SVG.back}</button>
       <div class="bar-title">${l.icon ? `<span class="ico">${esc(l.icon)}</span>` : ""}<h1>${esc(l.name || "Untitled")}</h1></div>
@@ -965,8 +1015,10 @@ document.addEventListener("pointerdown", e => {
 
 /* Timer checks: every second while open, and whenever the page becomes active again */
 let shownDay = today();
-setInterval(() => { checkExpiry(); updateCountdown(); if (today() !== shownDay) { shownDay = today(); if (view.screen !== "edit" && layer.hidden) render(); } }, 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkExpiry(); updateCountdown(); } });
+setInterval(() => { checkExpiry(); updateCountdown(); if (today() !== shownDay) { shownDay = today(); loadWeather(true); if (view.screen !== "edit" && layer.hidden) render(); } }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkExpiry(); updateCountdown(); loadWeather(); } });
+loadWeather();
+setInterval(() => loadWeather(), 30 * 60000);
 window.addEventListener("focus", () => { checkExpiry(); updateCountdown(); });
 window.addEventListener("pageshow", () => { checkExpiry(); updateCountdown(); });
 
