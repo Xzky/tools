@@ -67,7 +67,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .wx .wx-ico{font-size:17px;line-height:1}
 .wx .wx-t{font-family:var(--font-mono);font-size:12.5px}
 .wx .wx-t .hi{color:var(--text)}
-@media (max-width:340px){.wx .wx-label{display:none}}
+.wx .wx-rain{padding-left:8px;border-left:1px solid var(--line-strong)}
+@media (max-width:480px){.wx .wx-label{display:none}.wx{gap:6px}.wx .wx-rain{padding-left:6px}}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);font-size:12.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -482,14 +483,14 @@ let wxLoading = false;
 function wxToday(){ return WX && WX.day === ymdLocal() ? WX : null; }
 async function loadWeather(force){
   const w = wxToday();
-  if (wxLoading || (!force && w && Date.now() - w.at < 3 * 3600000)) return;
+  if (wxLoading || (!force && w && "rain" in w && Date.now() - w.at < 3 * 3600000)) return;
   wxLoading = true;
   try {
-    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX_PLACE.lat}&longitude=${WX_PLACE.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(WX_PLACE.tz)}&forecast_days=2`;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WX_PLACE.lat}&longitude=${WX_PLACE.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=${encodeURIComponent(WX_PLACE.tz)}&forecast_days=2`;
     const r = await fetch(u, {cache:"no-store"});
     if (!r.ok) throw new Error(r.status);
     const j = await r.json(), d = j.daily, i = Math.max(0, d.time.indexOf(ymdLocal()));
-    WX = {day:d.time[i], at:Date.now(), code:d.weather_code[i], max:Math.round(d.temperature_2m_max[i]), min:Math.round(d.temperature_2m_min[i])};
+    WX = {day:d.time[i], at:Date.now(), code:d.weather_code[i], max:Math.round(d.temperature_2m_max[i]), min:Math.round(d.temperature_2m_min[i]), rain:d.precipitation_probability_max ? d.precipitation_probability_max[i] : null};
     try { localStorage.setItem(LS_WX, JSON.stringify(WX)); } catch (e) {}
   } catch (e) {} finally { wxLoading = false; updateWeather(); }
 }
@@ -500,9 +501,9 @@ function todayHTML(){
 }
 function updateWeather(){
   const w = wxToday();
-  const html = w ? (() => { const x = wxInfo(w.code); return `<span class="wx-ico">${x.ico}</span><span class="wx-label">${x.label}</span><span class="wx-t">${w.min}° / <span class="hi">${w.max}°C</span></span>`; })()
+  const html = w ? (() => { const x = wxInfo(w.code); return `<span class="wx-ico">${x.ico}</span><span class="wx-label">${x.label}</span><span class="wx-t">${w.min}° / <span class="hi">${w.max}°C</span></span>${w.rain != null ? `<span class="wx-t wx-rain">💧 ${w.rain}%</span>` : ""}`; })()
     : `<span class="wx-t">${wxLoading ? "Loading weather" : navigator.onLine === false ? "Weather offline" : ""}</span>`;
-  document.querySelectorAll("[data-wx]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; el.title = w ? WX_PLACE.name + " · min / max" : ""; });
+  document.querySelectorAll("[data-wx]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; el.title = w ? WX_PLACE.name + " · min / max · chance of rain" : ""; });
 }
 
 /* ---------- Rendering ---------- */
