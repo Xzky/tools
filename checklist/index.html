@@ -282,8 +282,13 @@ function weekStartDay(now = new Date()){
 }
 /* Extra one-off dates (YYYY-MM-DD) when a day-limited item also shows */
 const normDates = d => Array.isArray(d) ? [...new Set(d.map(String).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort() : [];
+/* One-day item: shown only on this date (YYYY-MM-DD), then deleted automatically */
+const normOnce = x => typeof x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : null;
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+const onceLabel = x => x === ymd(new Date()) ? "Today" : x === addDays(1) ? "Tomorrow" : shortDate(x);
 const shortDate = x => new Date(x + "T12:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short"});
 const showsToday = i => {
+  if (i.once) return i.once === ymd(new Date());
   if (!i.days) return true;
   const now = new Date();
   if (i.dates && i.dates.includes(ymd(now))) return true;
@@ -302,7 +307,7 @@ function normalize(d){
   if (!d || typeof d !== "object") return s;
   s.lists = Array.isArray(d.lists) ? d.lists.filter(l => l && l.id).map(l => ({
     id:String(l.id), name:String(l.name ?? ""), icon:String(l.icon ?? ""),
-    items:Array.isArray(l.items) ? l.items.filter(i => i && i.id).map(i => ({id:String(i.id), text:String(i.text ?? ""), done:!!i.done, doneAt:i.done ? Number(i.doneAt) || 0 : null, days:normDays(i.days), alt:normAlt(i.alt), dates:normDates(i.dates)})) : []
+    items:Array.isArray(l.items) ? l.items.filter(i => i && i.id).map(i => ({id:String(i.id), text:String(i.text ?? ""), done:!!i.done, doneAt:i.done ? Number(i.doneAt) || 0 : null, days:normDays(i.days), alt:normAlt(i.alt), dates:normDates(i.dates), once:normOnce(i.once)})) : []
   })) : [];
   const st = d.settings || {};
   s.settings.theme = THEMES.some(t => t.id === st.theme) ? st.theme : "ultra";
@@ -436,6 +441,7 @@ function connect(){
   }
   migrate();
   setSync("local");
+  purgeOnce();
 }
 
 /* ---------- Global inactivity reset ---------- */
@@ -450,6 +456,12 @@ function checkExpiry(){
   if (r === null || r > 0) return;
   commit(s => { s.lists.forEach(resetItems); s.lastResetAt = Date.now(); }, {delay:0});
   toast("All checklists reset");
+}
+function purgeOnce(){
+  if (!ready) return;
+  const tdy = ymd(new Date());
+  if (!S.lists.some(l => l.items.some(i => i.once && i.once < tdy))) return;
+  commit(s => s.lists.forEach(l => { l.items = l.items.filter(i => !(i.once && i.once < tdy)); }), {delay:0, rerender:view.screen !== "edit"});
 }
 const pad = n => String(n).padStart(2, "0");
 function fmt(ms){ const s = Math.max(0, Math.ceil(ms / 1000)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); }
@@ -604,8 +616,9 @@ function editHTML(l){
   const rows = l.items.map(i => `<div class="row" data-id="${esc(i.id)}">
       <span class="handle" data-drag aria-label="Drag to reorder">${SVG.drag}</span>
       <input class="row-input" id="it-${esc(i.id)}" data-item="${esc(i.id)}" value="${esc(i.text)}" placeholder="Item" autocomplete="off" enterkeyhint="next">
-      ${i.days ? `<button class="daytag" data-action="pickDays" data-id="${esc(i.id)}" title="Shown only on these days">${dayLabel(i.days)}</button>` : ""}
-      ${i.days && i.dates && i.dates.some(x => x >= ymd(new Date())) ? `<button class="daytag" data-action="pickDates" data-id="${esc(i.id)}" title="Also shown on these dates">+ ${i.dates.filter(x => x >= ymd(new Date())).map(shortDate).join(", ")}</button>` : ""}
+      ${i.once ? `<button class="daytag" data-action="pickOnce" data-id="${esc(i.id)}" title="Shown only on this day, then deleted">Only ${esc(onceLabel(i.once))}</button>` : ""}
+      ${!i.once && i.days ? `<button class="daytag" data-action="pickDays" data-id="${esc(i.id)}" title="Shown only on these days">${dayLabel(i.days)}</button>` : ""}
+      ${!i.once && i.days && i.dates && i.dates.some(x => x >= ymd(new Date())) ? `<button class="daytag" data-action="pickDates" data-id="${esc(i.id)}" title="Also shown on these dates">+ ${i.dates.filter(x => x >= ymd(new Date())).map(shortDate).join(", ")}</button>` : ""}
       ${i.alt ? `<button class="daytag" data-action="pickAlt" data-id="${esc(i.id)}" title="${esc(altLabel(i.alt) + ": " + i.alt.text)}">${esc(altLabel(i.alt))} text</button>` : ""}
       <button class="iconbtn" data-action="rowMenu" data-id="${esc(i.id)}" aria-label="Item options">${SVG.more}</button>
     </div>`).join("");
@@ -625,8 +638,8 @@ function editHTML(l){
     </div>
     <div class="field"><span class="label">Items · ${l.items.length}</span>
       <div class="rows" data-sortable="rows">${rows}</div>
-      <div class="edit-actions"><button class="btn" data-action="addItem">${SVG.plus}Add item</button></div>
-      <span class="hint">Drag the handle to reorder. Press Enter in an item to add one below it. Use the item menu to show an item only on certain days.</span>
+      <div class="edit-actions"><button class="btn" data-action="addItem">${SVG.plus}Add item</button><button class="btn" data-action="addOnce">${SVG.plus}Add item for tomorrow only</button></div>
+      <span class="hint">Drag the handle to reorder. Press Enter in an item to add one below it. Use the item menu to show an item only on certain days, or on one day only (it is then deleted automatically the day after).</span>
     </div>
     <div class="field"><span class="label">Add several items</span>
       <textarea class="textarea" id="bulk" placeholder="One item per line"></textarea>
@@ -768,7 +781,7 @@ async function resetList(id){
   }
 }
 function cloneList(l){
-  return {id:uid(), name:(l.name || "Untitled") + " copy", icon:l.icon, items:l.items.map(i => ({id:uid(), text:i.text, done:false, doneAt:null, days:i.days ? [...i.days] : null, alt:i.alt ? {days:[...i.alt.days], dates:[...(i.alt.dates || [])], text:i.alt.text} : null, dates:[...(i.dates || [])]}))};
+  return {id:uid(), name:(l.name || "Untitled") + " copy", icon:l.icon, items:l.items.map(i => ({id:uid(), text:i.text, done:false, doneAt:null, days:i.days ? [...i.days] : null, alt:i.alt ? {days:[...i.alt.days], dates:[...(i.alt.dates || [])], text:i.alt.text} : null, dates:[...(i.dates || [])], once:i.once || null}))};
 }
 function duplicateList(id){
   commit(s => { const i = s.lists.findIndex(l => l.id === id); if (i >= 0) s.lists.splice(i + 1, 0, cloneList(s.lists[i])); });
@@ -830,6 +843,22 @@ function openDates(itemId){
       <span class="hint">One date per line, DD/MM/YYYY. For one-off days such as a class to recover. Past dates are removed automatically.</span></div>
     <div class="dialog-actions"><button class="btn" data-action="dlgCancel">Cancel</button><button class="btn primary" data-action="datesSave">Save</button></div>`, "Extra dates");
 }
+let onceItem = null;
+function openOnce(itemId){
+  const it = getList(view.id)?.items.find(i => i.id === itemId); if (!it) return;
+  onceItem = itemId;
+  openDialog(`<h2>One day only</h2><p>${esc((it.text || "Item").toUpperCase())}</p>
+    <div class="seg"><button class="${it.once === ymd(new Date()) ? "sel" : ""}" data-action="onceSet" data-v="${ymd(new Date())}">Today</button><button class="${it.once === addDays(1) ? "sel" : ""}" data-action="onceSet" data-v="${addDays(1)}">Tomorrow</button></div>
+    <div class="field"><span class="label">Or another date</span>
+      <input class="input" type="date" id="once-date" min="${ymd(new Date())}" value="${esc(it.once || "")}"></div>
+    <span class="hint">The item shows only on that day and is deleted automatically the day after.</span>
+    <div class="dialog-actions">${it.once ? `<button class="btn danger" data-action="onceRemove">Show every day</button>` : ""}<button class="btn" data-action="dlgCancel">Cancel</button><button class="btn primary" data-action="onceSave">Save</button></div>`, "One day only");
+}
+function setOnce(iid, once){
+  const lid = view.id;
+  closeDialog();
+  commit(s => { const it = getList(lid, s)?.items.find(i => i.id === iid); if (it) it.once = once; });
+}
 function openAlt(itemId){
   const it = getList(view.id)?.items.find(i => i.id === itemId); if (!it) return;
   altItem = itemId; altSel = it.alt ? [...it.alt.days] : [];
@@ -845,6 +874,11 @@ function openDays(itemId){
 const ACTIONS = {
   pickAlt(t){ openAlt(t.dataset.id); },
   pickDates(t){ openDates(t.dataset.id); },
+  pickOnce(t){ openOnce(t.dataset.id); },
+  onceSet(t){ setOnce(onceItem, t.dataset.v); },
+  onceSave(){ const v = normOnce((document.getElementById("once-date") || {}).value || ""); if (v && v >= ymd(new Date())) setOnce(onceItem, v); else closeDialog(); },
+  onceRemove(){ setOnce(onceItem, null); },
+  addOnce(){ const nid = uid(), once = addDays(1); editItems(items => items.push({id:nid, text:"", done:false, doneAt:null, once}), nid); },
   datesSave(){
     const lid = view.id, iid = datesItem, tdy = ymd(new Date());
     const dates = normDates(((document.getElementById("dates-text") || {}).value || "").split(/\r?\n/).map(parseDate).filter(d => d && !isNaN(d)).map(ymd).filter(x => x >= tdy));
@@ -925,9 +959,10 @@ const ACTIONS = {
       ...(idx > 0 ? [{label:"Move up", fn:() => moveItem(id, -1)}] : []),
       ...(idx < l.items.length - 1 ? [{label:"Move down", fn:() => moveItem(id, 1)}] : []),
       {label:"Insert item below", fn:() => insertAfter(id)},
-      {label:"Duplicate", fn:() => { const nid = uid(); editItems(items => { const i = items.findIndex(x => x.id === id); items.splice(i + 1, 0, {id:nid, text:items[i].text, done:false, doneAt:null, days:items[i].days ? [...items[i].days] : null, alt:items[i].alt ? {days:[...items[i].alt.days], dates:[...(items[i].alt.dates || [])], text:items[i].alt.text} : null, dates:[...(items[i].dates || [])]}); }); }},
-      {label:it.days ? "Days: " + dayLabel(it.days) : "Days: every day", fn:() => openDays(id)},
-      ...(it.days ? [{label:"Extra dates" + (it.dates && it.dates.length ? ": " + it.dates.filter(x => x >= ymd(new Date())).map(shortDate).join(", ") : ""), fn:() => openDates(id)}] : []),
+      {label:"Duplicate", fn:() => { const nid = uid(); editItems(items => { const i = items.findIndex(x => x.id === id); items.splice(i + 1, 0, {id:nid, text:items[i].text, done:false, doneAt:null, days:items[i].days ? [...items[i].days] : null, alt:items[i].alt ? {days:[...items[i].alt.days], dates:[...(items[i].alt.dates || [])], text:items[i].alt.text} : null, dates:[...(items[i].dates || [])], once:items[i].once || null}); }); }},
+      {label:it.once ? "One day only: " + onceLabel(it.once) : "One day only", fn:() => openOnce(id)},
+      ...(it.once ? [] : [{label:it.days ? "Days: " + dayLabel(it.days) : "Days: every day", fn:() => openDays(id)}]),
+      ...(!it.once && it.days ? [{label:"Extra dates" + (it.dates && it.dates.length ? ": " + it.dates.filter(x => x >= ymd(new Date())).map(shortDate).join(", ") : ""), fn:() => openDates(id)}] : []),
       {label:it.alt ? "Different text: " + altLabel(it.alt) : "Different text on some days", fn:() => openAlt(id)},
       {label:"Delete", danger:true, fn:() => editItems(items => { const i = items.findIndex(x => x.id === id); if (i >= 0) items.splice(i, 1); })}
     ]);
@@ -1016,8 +1051,8 @@ document.addEventListener("pointerdown", e => {
 
 /* Timer checks: every second while open, and whenever the page becomes active again */
 let shownDay = today();
-setInterval(() => { checkExpiry(); updateCountdown(); if (today() !== shownDay) { shownDay = today(); loadWeather(true); if (view.screen !== "edit" && layer.hidden) render(); } }, 1000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkExpiry(); updateCountdown(); loadWeather(); } });
+setInterval(() => { checkExpiry(); updateCountdown(); if (today() !== shownDay) { shownDay = today(); purgeOnce(); loadWeather(true); if (view.screen !== "edit" && layer.hidden) render(); } }, 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { purgeOnce(); checkExpiry(); updateCountdown(); loadWeather(); } });
 loadWeather();
 setInterval(() => loadWeather(), 30 * 60000);
 window.addEventListener("focus", () => { checkExpiry(); updateCountdown(); });
