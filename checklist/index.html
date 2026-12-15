@@ -143,8 +143,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .edit-actions{display:flex;flex-wrap:wrap;gap:10px}
 .hint{color:var(--muted);font-size:13px;line-height:1.45}
 .quote{margin:44px auto 28px;max-width:560px;text-align:center;display:flex;flex-direction:column;gap:8px;padding:0 8px}
-.quote p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
-.quote span{font:500 10.5px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.quote p{margin:0;font-size:18px;font-weight:500;line-height:1.45;color:var(--text)}
+.quote span{font:500 12px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+@media (min-width:700px){.quote p{font-size:20px}}
 
 /* Dialogs */
 .layer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
