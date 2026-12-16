@@ -60,15 +60,16 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .countdown.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .countdown.reset{color:var(--accent)}
 .countdown.off,.countdown.idle{color:var(--faint)}
-.today-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:20px}
-.today-date{font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.today-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;min-height:28px}
+.today-date{font-size:17px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .today-date b{font-weight:650;color:var(--muted)}
-.wx{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0}
-.wx .wx-ico{font-size:17px;line-height:1}
-.wx .wx-t{font-family:var(--font-mono);font-size:12.5px}
+.wx{display:inline-flex;align-items:center;gap:10px;font-size:16px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0}
+.wx .wx-ico{font-size:22px;line-height:1}
+.wx .wx-t{font-family:var(--font-mono);font-size:16px}
 .wx .wx-t .hi{color:var(--text)}
-.wx .wx-rain{padding-left:8px;border-left:1px solid var(--line-strong)}
-@media (max-width:480px){.wx .wx-label{display:none}.wx{gap:6px}.wx .wx-rain{padding-left:6px}}
+.wx .wx-rain{padding-left:10px;border-left:1px solid var(--line-strong)}
+@media (min-width:600px){.today-row{min-height:36px}.today-date{font-size:24px}.wx{font-size:21px;gap:12px}.wx .wx-ico{font-size:30px}.wx .wx-t{font-size:21px}.wx .wx-rain{padding-left:12px}}
+@media (max-width:480px){.wx .wx-label{display:none}.wx{gap:7px}.wx .wx-rain{padding-left:7px}.today-date{font-size:15px}.wx .wx-t{font-size:15px}.wx .wx-ico{font-size:20px}}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line-strong);font-size:12.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;transition:background .15s,border-color .15s}
