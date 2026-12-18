@@ -679,7 +679,7 @@ function quoteHTML(){
 
 /* ---------- Data model ---------- */
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
-const blankState = () => ({v:1, lists:[], settings:{theme:"ultra", accent:null, timeoutMin:120, daysOffText:"", quotesText:"", quoteOn:true, pin:null}, lastActivity:null, lastResetAt:null, updatedAt:0, migrations:[]});
+const blankState = () => ({v:1, lists:[], settings:{theme:"ultra", accent:null, timeoutMin:120, daysOffText:"", quotesText:"", quoteOn:true, pin:null, voiceOn:true}, lastActivity:null, lastResetAt:null, updatedAt:0, migrations:[]});
 const DAY_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAY_ORDER = [1,2,3,4,5,6,0];
 /* Day value 7 = "first school day of the week": Monday, or the next weekday that is not a day off */
@@ -768,6 +768,7 @@ function normalize(d){
   s.settings.daysOffText = typeof st.daysOffText === "string" ? st.daysOffText : "";
   s.settings.quotesText = typeof st.quotesText === "string" ? st.quotesText : "";
   s.settings.quoteOn = st.quoteOn !== false;
+  s.settings.voiceOn = st.voiceOn !== false;
   s.settings.pin = typeof st.pin === "string" && /^\d{4}$/.test(st.pin) ? st.pin : null;
   s.lastActivity = Number(d.lastActivity) || null;
   s.lastResetAt = Number(d.lastResetAt) || null;
@@ -976,6 +977,7 @@ function updateLeave(){
     const p = n => String(n).padStart(2, "0");
     html = `<span class="leave-ico">⏱</span>${h ? h + ":" + p(m) : p(m)}:${p(sec)}`;
     if (ms <= 5 * 60000) cls += " soon";
+    leaveVoice(ms);
   }
   document.querySelectorAll("[data-leave]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; if (el.className !== cls) el.className = cls; el.title = "Time left until 09:45"; });
 }
@@ -1213,6 +1215,9 @@ function settingsHTML(){
       <div class="seg"><button class="${st.quoteOn !== false ? "sel" : ""}" data-action="setQuote" data-v="1">Show</button><button class="${st.quoteOn === false ? "sel" : ""}" data-action="setQuote" data-v="0">Hide</button></div>
       <textarea class="textarea daysoff" id="quotes-own" placeholder="Be kind, be brave, be curious. - Mum">${esc(st.quotesText || "")}</textarea>
       <span class="hint">365 built-in quotes for children, a different one each day, so none repeats within a year. Add your own above, one per line, with the author after a dash. Your own quotes show every third day, in turn.</span></div>
+    <div class="field"><span class="label">Voice reminder before 09:45</span>
+      <div class="seg"><button class="${st.voiceOn !== false ? "sel" : ""}" data-action="setVoice" data-v="1">On</button><button class="${st.voiceOn === false ? "sel" : ""}" data-action="setVoice" data-v="0">Off</button><button data-action="testVoice">Test voice</button></div>
+      <span class="hint">Spoken at 10 and 5 minutes before 09:45, while this page is open on screen. Some browsers only allow sound after the screen has been tapped once.</span></div>
     <div class="field"><span class="label">Edit lock</span>
       <div class="seg">${st.pin ? `<button data-action="setPin">Change PIN</button><button data-action="removePin">Remove PIN</button><button data-action="lockNow">Lock now</button>` : `<button data-action="setPin">Set PIN</button>`}</div>
       <span class="hint">${st.pin ? "On. Ticking items and resetting a checklist work without the PIN. Editing, creating, arranging, deleting and settings ask for it, then stay unlocked for 5 minutes." : "Off. Set a 4-digit PIN so children can tick items but cannot edit, delete or change settings."}</span></div>
@@ -1451,6 +1456,50 @@ function confetti(cv){
   requestAnimationFrame(frame);
 }
 
+/* ---------- Spoken reminders before leaving ---------- */
+const VOICE_ALERTS = [
+  {min:10, text:"Ten minutes left. Time to get ready to leave."},
+  {min:5, text:"Five minutes left. Shoes and coats on, please."}
+];
+const FEMALE_HINTS = ["female", "woman", "samantha", "serena", "karen", "moira", "tessa", "fiona", "victoria", "zira", "hazel", "susan", "libby", "sonia", "natasha", "aria", "jenny", "kate", "allison", "ava"];
+function pickVoice(){
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+  const en = vs.filter(v => /^en/i.test(v.lang));
+  const score = v => { const n = v.name.toLowerCase(); let k = 0;
+    if (FEMALE_HINTS.some(h => n.includes(h))) k += 10;
+    if (/male/.test(n) && !/female/.test(n)) k -= 20;
+    if (/natural|neural|enhanced|premium|online/.test(n)) k += 4;
+    if (/en-gb/i.test(v.lang)) k += 2;
+    return k; };
+  return en.sort((a, b) => score(b) - score(a))[0] || null;
+}
+function speak(text){
+  try {
+    if (window.fully && typeof fully.textToSpeech === "function") { fully.textToSpeech(text, "en-GB"); return true; }
+  } catch (e) {}
+  if (!window.speechSynthesis) return false;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = 0.92; u.pitch = 1.08; u.volume = 1;
+    speechSynthesis.speak(u);
+    return true;
+  } catch (e) { return false; }
+}
+if (window.speechSynthesis) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
+function leaveVoice(ms){
+  if (!ready || S.settings.voiceOn === false) return;
+  for (const a of VOICE_ALERTS) {
+    const at = a.min * 60000;
+    if (ms <= at && ms > at - 60000) {
+      const key = "leaveVoice:" + ymdLocal() + ":" + a.min;
+      let said = false; try { said = localStorage.getItem(key) === "1"; } catch (e) {}
+      if (!said) { try { localStorage.setItem(key, "1"); } catch (e) {} speak(a.text); }
+    }
+  }
+}
+
 const ACTIONS = {
   pickAlt(t){ openAlt(t.dataset.id); },
   pickDates(t){ openDates(t.dataset.id); },
@@ -1486,6 +1535,8 @@ const ACTIONS = {
     commit(s => { const it = getList(lid, s)?.items.find(i => i.id === iid); if (it) it.days = days; });
   },
   home(){ go({screen:"home"}); },
+  setVoice(t){ commit(s => { s.settings.voiceOn = t.dataset.v === "1"; }); dialogRefresh && dialogRefresh(); },
+  testVoice(){ if (!speak(VOICE_ALERTS[0].text)) toast("Voice not supported on this device"); },
   pinKey(t){ pinInput(t.dataset.v); },
   pinDel(){ pinInput("del"); },
   pinCancel(){ closeDialog(false); },
