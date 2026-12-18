@@ -194,6 +194,33 @@ button{cursor:pointer;background:none;border:0;padding:0}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:520px){.hide-sm{display:none}}
+/* Tablet / kiosk: larger text */
+@media (min-width:700px){
+  body{font-size:17px}
+  .pill{min-height:72px;font-size:21px;padding:18px 32px;letter-spacing:.05em}
+  .pills{gap:12px}
+  .pill.done::before{margin-right:12px}
+  .bar-title h1{font-size:26px}
+  .bar-title .ico{font-size:26px}
+  .meta,.countdown{font-size:14px}
+  .prog{font-size:16px}
+  .btn{height:48px;padding:0 20px;font-size:15px}
+  .tile-ico{font-size:32px}
+  .tile-name{font-size:20px}
+  .tile-new{font-size:15px}
+  .divider{font-size:13px}
+  .alldone{font-size:14px}
+  .label{font-size:13px}
+  .input,.row-input,.textarea{font-size:18px}
+  .hint,.status{font-size:15px}
+  .quote p{font-size:24px}
+  .quote span{font-size:14px}
+  .sheet-item{height:56px;font-size:15px}
+  .theme{font-size:15px}
+  .seg button{height:46px;font-size:14px}
+  .dialog h2{font-size:22px}
+  .toast{font-size:14px}
+}
 </style>
 </head>
 <body>
