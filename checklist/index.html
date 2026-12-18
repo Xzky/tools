@@ -193,6 +193,29 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .dot.ok{background:var(--accent)}
 .dot.warn{background:var(--danger)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:999px;font:500 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;animation:rise .18s ease}
+/* PIN pad */
+.pin-dots{display:flex;justify-content:center;gap:16px;margin:10px 0 18px}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line-strong);transition:background .12s,border-color .12s}
+.pin-dots i.on{background:var(--text);border-color:var(--text)}
+.pin-dots.bad{animation:shake .32s}
+.pin-dots.bad i{border-color:var(--danger)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.pin-pad button{height:64px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface-2);font:600 24px/1 var(--font-mono);touch-action:manipulation}
+.pin-pad button:active{transform:scale(.95)}
+.pin-pad button.ghost{border-color:transparent;background:transparent;font-size:14px;font-family:var(--font-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pin-msg{text-align:center;color:var(--muted);font-size:14px;min-height:20px;margin:-6px 0 8px}
+.lock-ico{display:inline-block;margin-left:6px;font-size:.8em;opacity:.6}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+/* Celebration */
+.party{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:auto;background:color-mix(in srgb,var(--bg) 55%,transparent);animation:fade .25s ease}
+.party canvas{position:absolute;inset:0;width:100%;height:100%}
+.party-msg{position:relative;text-align:center;animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.party-msg .big{font-size:clamp(64px,14vw,130px);line-height:1}
+.party-msg .txt{margin-top:14px;font-size:clamp(28px,6vw,52px);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text)}
+.party-msg .sub{margin-top:8px;font:500 clamp(13px,2vw,17px)/1.3 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.party.out{animation:fadeOut .4s ease forwards}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fadeOut{to{opacity:0}}
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .toast{animation-name:toastIn}
@@ -656,7 +679,7 @@ function quoteHTML(){
 
 /* ---------- Data model ---------- */
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
-const blankState = () => ({v:1, lists:[], settings:{theme:"ultra", accent:null, timeoutMin:120, daysOffText:"", quotesText:"", quoteOn:true}, lastActivity:null, lastResetAt:null, updatedAt:0, migrations:[]});
+const blankState = () => ({v:1, lists:[], settings:{theme:"ultra", accent:null, timeoutMin:120, daysOffText:"", quotesText:"", quoteOn:true, pin:null}, lastActivity:null, lastResetAt:null, updatedAt:0, migrations:[]});
 const DAY_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const DAY_ORDER = [1,2,3,4,5,6,0];
 /* Day value 7 = "first school day of the week": Monday, or the next weekday that is not a day off */
@@ -745,6 +768,7 @@ function normalize(d){
   s.settings.daysOffText = typeof st.daysOffText === "string" ? st.daysOffText : "";
   s.settings.quotesText = typeof st.quotesText === "string" ? st.quotesText : "";
   s.settings.quoteOn = st.quoteOn !== false;
+  s.settings.pin = typeof st.pin === "string" && /^\d{4}$/.test(st.pin) ? st.pin : null;
   s.lastActivity = Number(d.lastActivity) || null;
   s.lastResetAt = Number(d.lastResetAt) || null;
   s.updatedAt = Number(d.updatedAt) || 0;
@@ -1189,6 +1213,9 @@ function settingsHTML(){
       <div class="seg"><button class="${st.quoteOn !== false ? "sel" : ""}" data-action="setQuote" data-v="1">Show</button><button class="${st.quoteOn === false ? "sel" : ""}" data-action="setQuote" data-v="0">Hide</button></div>
       <textarea class="textarea daysoff" id="quotes-own" placeholder="Be kind, be brave, be curious. - Mum">${esc(st.quotesText || "")}</textarea>
       <span class="hint">365 built-in quotes for children, a different one each day, so none repeats within a year. Add your own above, one per line, with the author after a dash. Your own quotes show every third day, in turn.</span></div>
+    <div class="field"><span class="label">Edit lock</span>
+      <div class="seg">${st.pin ? `<button data-action="setPin">Change PIN</button><button data-action="removePin">Remove PIN</button><button data-action="lockNow">Lock now</button>` : `<button data-action="setPin">Set PIN</button>`}</div>
+      <span class="hint">${st.pin ? "On. Ticking items and resetting a checklist work without the PIN. Editing, creating, arranging, deleting and settings ask for it, then stay unlocked for 5 minutes." : "Off. Set a 4-digit PIN so children can tick items but cannot edit, delete or change settings."}</span></div>
     <div class="status"><span class="dot ${statusMap[0]}"></span><span><b>${statusMap[1]}</b> ${statusMap[2]}</span></div>
     <button class="btn danger block" data-action="resetAll">Reset all checklists</button>
     <div class="dialog-actions"><button class="btn" data-action="dlgCancel">Close</button></div>`;
@@ -1219,6 +1246,8 @@ function toggleItem(itemId){
     it.done = !it.done; it.doneAt = it.done ? Date.now() : null;
   }, {activity:true, rerender:false, delay:150});
   flipRender();
+  const l = getList(lid), it = l && l.items.find(i => i.id === itemId);
+  if (it && it.done && visibleOf(l).length && !pendingOf(l).length) celebrate(l);
 }
 async function resetList(id){
   const l = getList(id); if (!l) return;
@@ -1319,6 +1348,109 @@ function openDays(itemId){
   dialogRefresh = () => { const d = layer.querySelector(".dialog"); if (d) d.innerHTML = daysHTML(); };
 }
 
+/* ---------- PIN lock for editing ---------- */
+const LOCKED_ACTIONS = new Set(["edit", "newList", "tileMenu", "settings", "arrange", "dupList", "delList"]);
+const UNLOCK_MS = 5 * 60000;
+let unlockedUntil = 0, pinState = null;
+const isLocked = () => !!S.settings.pin && Date.now() > unlockedUntil;
+function pinHTML(){
+  const p = pinState, dots = [0,1,2,3].map(i => `<i class="${i < p.entry.length ? "on" : ""}"></i>`).join("");
+  const keys = [1,2,3,4,5,6,7,8,9].map(n => `<button data-action="pinKey" data-v="${n}">${n}</button>`).join("");
+  return `<h2 style="text-align:center">${esc(p.title)}</h2>
+    <div class="pin-msg">${esc(p.msg || "")}</div>
+    <div class="pin-dots ${p.bad ? "bad" : ""}">${dots}</div>
+    <div class="pin-pad">${keys}<button class="ghost" data-action="pinCancel">Cancel</button><button data-action="pinKey" data-v="0">0</button><button class="ghost" data-action="pinDel" aria-label="Delete">⌫</button></div>`;
+}
+function pinRefresh(){ const d = layer.querySelector(".dialog"); if (d && pinState) d.innerHTML = pinHTML(); }
+function askPin(title, check, msg){
+  return new Promise(res => {
+    if (dialogResolve) dialogResolve(false);
+    pinState = {title, msg, entry:"", bad:false, check, done:res};
+    openDialog(pinHTML(), title);
+    dialogResolve = ok => { if (pinState && pinState.done === res) { pinState = null; res(null); } };
+  });
+}
+function pinInput(d){
+  const p = pinState; if (!p) return;
+  p.bad = false;
+  if (d === "del") p.entry = p.entry.slice(0, -1);
+  else if (p.entry.length < 4) p.entry += d;
+  pinRefresh();
+  if (p.entry.length === 4) {
+    const v = p.entry;
+    setTimeout(() => {
+      if (pinState !== p) return;
+      if (p.check(v)) { const r = p.done; pinState = null; dialogResolve = null; closeDialog(); r(v); }
+      else { p.entry = ""; p.bad = true; pinRefresh(); }
+    }, 120);
+  }
+}
+async function requireUnlock(){
+  if (!isLocked()) return true;
+  const v = await askPin("Enter PIN", x => x === S.settings.pin, "Editing is locked");
+  if (v) { unlockedUntil = Date.now() + UNLOCK_MS; return true; }
+  return false;
+}
+async function setPinFlow(){
+  const a = await askPin("New PIN", () => true, "Choose 4 digits");
+  if (!a) { openSettings(); return; }
+  const b = await askPin("Repeat PIN", x => x === a, "Enter the same 4 digits again");
+  if (!b) { openSettings(); return; }
+  commit(s => { s.settings.pin = a; });
+  unlockedUntil = Date.now() + UNLOCK_MS;
+  openSettings(); toast("PIN set");
+}
+async function removePinFlow(){
+  const v = await askPin("Current PIN", x => x === S.settings.pin, "Enter the PIN to remove it");
+  if (v) { commit(s => { s.settings.pin = null; }); toast("PIN removed"); }
+  openSettings();
+}
+
+/* ---------- Celebration ---------- */
+let partyEl = null, partyTimer = null;
+function celebrate(l){
+  endParty(true);
+  const el = document.createElement("div");
+  el.className = "party";
+  el.innerHTML = `<canvas></canvas><div class="party-msg"><div class="big">${esc(l.icon || "🎉")}</div><div class="txt">All done!</div><div class="sub">${esc(l.name || "")}</div></div>`;
+  document.body.appendChild(el); partyEl = el;
+  el.addEventListener("click", () => endParty());
+  if (!reduced.matches) confetti(el.querySelector("canvas"));
+  partyTimer = setTimeout(() => endParty(), 3200);
+}
+function endParty(now){
+  clearTimeout(partyTimer);
+  const el = partyEl; if (!el) return; partyEl = null;
+  if (now) { el.remove(); return; }
+  el.classList.add("out"); setTimeout(() => el.remove(), 400);
+}
+function confetti(cv){
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const cs = getComputedStyle(document.documentElement);
+  const cols = [cs.getPropertyValue("--accent").trim() || "#8fb3e6", "#f4c542", "#ef6f6c", "#6cc785", "#b38cf0", "#4fc3e8"];
+  const N = Math.round(Math.min(220, W / 5));
+  const P = Array.from({length:N}, (_, i) => {
+    const left = i % 2 === 0, a = (left ? -1 : 1) * (Math.PI / 2 - .25 - Math.random() * .6);
+    const sp = (H / 60) * (0.9 + Math.random() * .8);
+    return {x:left ? -10 : W + 10, y:H * .75, vx:Math.sin(-a) * sp * -1, vy:-Math.cos(a) * sp, w:6 + Math.random() * 7, h:9 + Math.random() * 9, r:Math.random() * 6, vr:(Math.random() - .5) * .35, c:cols[i % cols.length]};
+  });
+  const t0 = performance.now();
+  const frame = t => {
+    if (!cv.isConnected) return;
+    const k = (t - t0) / 1000;
+    g.clearRect(0, 0, W, H);
+    P.forEach(p => {
+      p.vy += H / 2400; p.vx *= .99; p.vy *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.r * 2));
+      g.globalAlpha = Math.max(0, Math.min(1, 3.4 - k)); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+    });
+    if (k < 3.4) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 const ACTIONS = {
   pickAlt(t){ openAlt(t.dataset.id); },
   pickDates(t){ openDates(t.dataset.id); },
@@ -1354,6 +1486,12 @@ const ACTIONS = {
     commit(s => { const it = getList(lid, s)?.items.find(i => i.id === iid); if (it) it.days = days; });
   },
   home(){ go({screen:"home"}); },
+  pinKey(t){ pinInput(t.dataset.v); },
+  pinDel(){ pinInput("del"); },
+  pinCancel(){ closeDialog(false); },
+  setPin(){ setPinFlow(); },
+  removePin(){ removePinFlow(); },
+  lockNow(){ unlockedUntil = 0; closeDialog(); toast("Editing locked"); },
   open(t){ if (!arrange) go({screen:"list", id:t.dataset.id}); },
   toggle(t){ toggleItem(t.dataset.id); },
   edit(){ go({screen:"edit", id:view.id}); },
@@ -1435,7 +1573,11 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-action]");
   if (!t) { if (e.target.matches("[data-close]")) closeDialog(false); return; }
   const fn = ACTIONS[t.dataset.action];
-  if (fn) { e.preventDefault(); fn(t, e); }
+  if (!fn) return;
+  e.preventDefault();
+  if (LOCKED_ACTIONS.has(t.dataset.action) && isLocked()) { requireUnlock().then(ok => { if (ok) fn(t, e); }); return; }
+  if (LOCKED_ACTIONS.has(t.dataset.action) && S.settings.pin) unlockedUntil = Date.now() + UNLOCK_MS;
+  fn(t, e);
 });
 document.addEventListener("input", e => {
   const el = e.target;
@@ -1462,6 +1604,7 @@ document.addEventListener("input", e => {
 document.addEventListener("keydown", e => {
   const el = e.target;
   if (e.key === "Escape" && !layer.hidden) { closeDialog(false); return; }
+  if (pinState && !layer.hidden) { if (/^\d$/.test(e.key)) { pinInput(e.key); return; } if (e.key === "Backspace") { pinInput("del"); return; } }
   if (el.dataset && el.dataset.item) {
     if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); insertAfter(el.dataset.item); }
     else if (e.key === "Backspace" && el.value === "") {
