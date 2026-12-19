@@ -152,6 +152,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .quote p{margin:0;font-size:18px;font-weight:500;line-height:1.45;color:var(--text)}
 .quote span{font:500 12px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 @media (min-width:700px){.quote p{font-size:20px}}
+.quote p.tr{font-size:15px;font-weight:400;font-style:italic;color:var(--muted);margin-top:-2px}
+@media (min-width:700px){.quote p.tr{font-size:16px}}
 
 /* Dialogs */
 .layer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -242,6 +244,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
   .input,.row-input,.textarea{font-size:18px}
   .hint,.status{font-size:15px}
   .quote p{font-size:30px}
+  .quote p.tr{font-size:22px}
   .quote span{font-size:16px}
   .today-row{min-height:48px}
   .today-date{font-size:32px}
@@ -292,13 +295,15 @@ const SVG = {
 };
 
 /* ---------- Quote of the day ---------- */
-/* 365 short quotes and proverbs for children, one per day in a fixed order, so none repeats within a year */
+/* 403 short quotes and proverbs for children, one per day in a fixed order, so none repeats within a year.
+   Baltasar Gracián entries are in Spanish, with an English translation as the third field */
 const QUOTES = [
 ["Slowly, slowly is the way to go.", "Swahili proverb"],
 ["Nothing in the world is worth having or worth doing unless it means effort, pain, difficulty.", "Theodore Roosevelt"],
 ["The moment you doubt whether you can fly, you cease for ever to be able to do it.", "J. M. Barrie"],
 ["Do not count your chickens before they are hatched.", "Aesop"],
 ["There is nothing either good or bad, but thinking makes it so.", "William Shakespeare"],
+["Lo bueno, si breve, dos veces bueno.", "Baltasar Gracián", "Good things, if short, are twice as good."],
 ["An inch of time is an inch of gold.", "Chinese proverb"],
 ["Today for you, tomorrow for me.", "Spanish proverb"],
 ["Keep your eyes on the stars, and your feet on the ground.", "Theodore Roosevelt"],
@@ -308,6 +313,7 @@ const QUOTES = [
 ["If you tell the truth you don't have to remember anything.", "Mark Twain"],
 ["We choose to go to the Moon not because it is easy, but because it is hard.", "John F. Kennedy"],
 ["The pen is mightier than the sword.", "Edward Bulwer-Lytton"],
+["Nadie nace hecho: cada día mejoramos un poco.", "Baltasar Gracián", "Nobody is born finished: every day we get a little better."],
 ["Try and leave this world a little better than you found it.", "Robert Baden-Powell"],
 ["Hatred does not cease by hatred, but only by love.", "The Dhammapada"],
 ["Mighty oaks from little acorns grow.", "Proverb"],
@@ -318,6 +324,7 @@ const QUOTES = [
 ["I attribute my success to this: I never gave or took any excuse.", "Florence Nightingale"],
 ["Whoever goes slowly goes safely, and goes far.", "Italian proverb"],
 ["We don't make mistakes, just happy little accidents.", "Bob Ross"],
+["Tener amigos es como tener una segunda vida.", "Baltasar Gracián", "Having friends is like having a second life."],
 ["Learn to walk before you run.", "Proverb"],
 ["The more the rice ripens, the lower it bows its head.", "Japanese proverb"],
 ["An apple a day keeps the doctor away.", "Proverb"],
@@ -328,6 +335,7 @@ const QUOTES = [
 ["We must have perseverance and above all confidence in ourselves.", "Marie Curie"],
 ["Learning without thought is labour lost; thought without learning is perilous.", "Confucius"],
 ["Little by little does the trick.", "Aesop"],
+["Todo el mundo puede enseñarte algo.", "Baltasar Gracián", "Everyone can teach you something."],
 ["Anything that's human is mentionable, and anything that is mentionable can be more manageable.", "Fred Rogers"],
 ["Be quick, but don't hurry.", "John Wooden"],
 ["Even dust, piled up, becomes a mountain.", "Japanese proverb"],
@@ -337,6 +345,7 @@ const QUOTES = [
 ["Seize the day.", "Horace"],
 ["He that riseth late must trot all day.", "Benjamin Franklin"],
 ["A friend in need is a friend indeed.", "Proverb"],
+["Lo que está bien hecho se ha hecho bastante rápido.", "Baltasar Gracián", "What is done well has been done quickly enough."],
 ["Even if the sky falls, there is a hole to climb out through.", "Korean proverb"],
 ["It's no use going back to yesterday, because I was a different person then.", "Lewis Carroll"],
 ["The time is always right to do what is right.", "Martin Luther King Jr."],
@@ -347,6 +356,7 @@ const QUOTES = [
 ["The plan for the whole day is made in the morning.", "Chinese proverb"],
 ["Good fortune comes to the home where people laugh.", "Japanese proverb"],
 ["Grown-ups never understand anything by themselves, and it is tiresome for children to be always and forever explaining things to them.", "Antoine de Saint-Exupéry"],
+["Lo que el sabio hace al principio, el necio lo hace al final.", "Baltasar Gracián", "What the wise person does at the start, the foolish one does at the end."],
 ["It is easy to despise what you cannot get.", "Aesop"],
 ["Waste not, want not.", "Proverb"],
 ["Example is the best precept.", "Aesop"],
@@ -356,6 +366,7 @@ const QUOTES = [
 ["Getting up early brings three coins of good fortune.", "Japanese proverb"],
 ["Teachers open the door, but you must enter by yourself.", "Chinese proverb"],
 ["To strive, to seek, to find, and not to yield.", "Alfred, Lord Tennyson"],
+["El agua revuelta se aclara sola si la dejas tranquila.", "Baltasar Gracián", "Muddy water clears by itself if you leave it still."],
 ["Even a tiny insect has a big heart.", "Japanese proverb"],
 ["Our life is frittered away by detail. Simplify, simplify.", "Henry David Thoreau"],
 ["The old man lost his horse: who knows whether it is good luck or bad?", "Chinese proverb"],
@@ -366,6 +377,7 @@ const QUOTES = [
 ["Better late than never.", "Spanish proverb"],
 ["The first principle is that you must not fool yourself, and you are the easiest person to fool.", "Richard Feynman"],
 ["The early bird catches the worm.", "Proverb"],
+["No vivas deprisa: repartir bien las cosas es saber disfrutarlas.", "Baltasar Gracián", "Do not live in a hurry: spreading things out is how you enjoy them."],
 ["Have you somewhat to do tomorrow, do it today.", "Benjamin Franklin"],
 ["Do your little bit of good where you are; it's those little bits of good put together that overwhelm the world.", "Desmond Tutu"],
 ["To see a world in a grain of sand, and a heaven in a wild flower.", "William Blake"],
@@ -376,6 +388,7 @@ const QUOTES = [
 ["If I have seen further it is by standing on the shoulders of giants.", "Isaac Newton"],
 ["What you love, you become good at.", "Japanese proverb"],
 ["Persuasion is better than force.", "Aesop"],
+["Piensa hoy en lo que necesitarás mañana.", "Baltasar Gracián", "Think today about what you will need tomorrow."],
 ["Many a little makes a mickle.", "Scottish proverb"],
 ["A life is not important except in the impact it has on other lives.", "Jackie Robinson"],
 ["United we stand, divided we fall.", "Aesop"],
@@ -385,6 +398,7 @@ const QUOTES = [
 ["Look before you leap.", "Aesop"],
 ["Determine that the thing can and shall be done, and then we shall find the way.", "Abraham Lincoln"],
 ["Make hay while the sun shines.", "Proverb"],
+["Haz el bien poco a poco y muchas veces.", "Baltasar Gracián", "Do good little by little, and many times."],
 ["Put a good face on bad weather.", "Spanish proverb"],
 ["Home is where the heart is.", "Proverb"],
 ["Hard work conquers all.", "Virgil"],
@@ -395,6 +409,7 @@ const QUOTES = [
 ["The shrimp that falls asleep is carried away by the current.", "Spanish proverb"],
 ["One never notices what has been done; one can only see what remains to be done.", "Marie Curie"],
 ["It is not because things are difficult that we do not dare; it is because we do not dare that they are difficult.", "Seneca"],
+["Quien vive en paz, vive mucho.", "Baltasar Gracián", "Whoever lives in peace lives a long life."],
 ["If you try, it can be done. If you do not try, nothing gets done.", "Uesugi Yōzan"],
 ["Better to light a candle than to curse the darkness.", "Proverb"],
 ["Though she be but little, she is fierce.", "William Shakespeare"],
@@ -404,6 +419,7 @@ const QUOTES = [
 ["How far that little candle throws his beams! So shines a good deed in a naughty world.", "William Shakespeare"],
 ["Knowing is not enough; we must apply. Willing is not enough; we must do.", "Johann Wolfgang von Goethe"],
 ["At first people refuse to believe that a strange new thing can be done, then they begin to hope it can be done, then they see it can be done.", "Frances Hodgson Burnett"],
+["Ten siempre algo que desear.", "Baltasar Gracián", "Always have something to look forward to."],
 ["Read ten thousand books, travel ten thousand miles.", "Chinese proverb"],
 ["Imagination is more important than knowledge.", "Albert Einstein"],
 ["Fall seven times, stand up eight.", "Japanese proverb"],
@@ -414,6 +430,7 @@ const QUOTES = [
 ["If the words you send out are kind, the words that come back will be kind.", "Korean proverb"],
 ["Make haste slowly.", "Augustus"],
 ["You never know until you try.", "Proverb"],
+["Nunca pierdas la calma.", "Baltasar Gracián", "Never lose your calm."],
 ["He who knows that enough is enough will always have enough.", "Lao Tzu"],
 ["Great things are not done by impulse, but by a series of small things brought together.", "Vincent van Gogh"],
 ["Hard work never hurt anybody.", "Proverb"],
@@ -424,6 +441,7 @@ const QUOTES = [
 ["Do not be afraid of going slowly; be afraid only of standing still.", "Chinese proverb"],
 ["After the rain, the ground grows firm.", "Japanese proverb"],
 ["Honesty is the first chapter in the book of wisdom.", "Thomas Jefferson"],
+["No actúes enfadado: el enfado lo estropea todo.", "Baltasar Gracián", "Do not act when you are angry: anger spoils everything."],
 ["Repetition is the mother of learning.", "Latin proverb"],
 ["Where one door shuts, another opens.", "Miguel de Cervantes"],
 ["Knowledge takes up no space.", "Spanish proverb"],
@@ -433,6 +451,7 @@ const QUOTES = [
 ["Float like a butterfly, sting like a bee.", "Muhammad Ali"],
 ["Adopt the pace of nature: her secret is patience.", "Ralph Waldo Emerson"],
 ["Failure is the mother of success.", "Chinese proverb"],
+["Las palabras suaves, como la seda, consiguen mucho.", "Baltasar Gracián", "Soft words, like silk, achieve a lot."],
 ["Love all, trust a few, do wrong to none.", "William Shakespeare"],
 ["Measure seven times, cut once.", "Russian proverb"],
 ["Strike while the iron is hot.", "Proverb"],
@@ -443,6 +462,7 @@ const QUOTES = [
 ["If at first you don't succeed, try, try again.", "Proverb"],
 ["One kind word can warm three winter months.", "Chinese proverb"],
 ["The mind is not a vessel to be filled but a fire to be kindled.", "Plutarch"],
+["Ser amable es la parte más importante de la buena educación.", "Baltasar Gracián", "Being kind is the most important part of good manners."],
 ["A frog in a well does not know the great ocean.", "Japanese proverb"],
 ["A healthy mind in a healthy body.", "Juvenal"],
 ["Little strokes fell great oaks.", "Benjamin Franklin"],
@@ -452,6 +472,7 @@ const QUOTES = [
 ["Nothing ventured, nothing gained.", "French proverb"],
 ["There is no charm equal to tenderness of heart.", "Jane Austen"],
 ["Try to be a rainbow in someone's cloud.", "Maya Angelou"],
+["Rodéate de personas de las que puedas aprender.", "Baltasar Gracián", "Spend time with people you can learn from."],
 ["Every cloud has a silver lining.", "Proverb"],
 ["Slowly, and with neat handwriting.", "Spanish proverb"],
 ["Work is love made visible.", "Kahlil Gibran"],
@@ -462,6 +483,7 @@ const QUOTES = [
 ["Tap the stone bridge before you cross it.", "Japanese proverb"],
 ["The slow bird should set off early.", "Chinese proverb"],
 ["Even monkeys fall from trees.", "Japanese proverb"],
+["El saber y el valor, juntos, hacen grande a una persona.", "Baltasar Gracián", "Knowledge and courage, together, make a person great."],
 ["Honesty is the best policy.", "Proverb"],
 ["Appearances are deceptive.", "Aesop"],
 ["Haste makes waste.", "Proverb"],
@@ -472,6 +494,7 @@ const QUOTES = [
 ["Gratitude is the sign of noble souls.", "Aesop"],
 ["If you can't fly, then run. If you can't run, then walk. If you can't walk, then crawl. But whatever you do, keep moving forward.", "Martin Luther King Jr."],
 ["Plough deep while sluggards sleep, and you shall have corn to sell and to keep.", "Benjamin Franklin"],
+["Lo que dices y lo que haces, juntos, te hacen una gran persona.", "Baltasar Gracián", "What you say and what you do, together, make you a great person."],
 ["Do what you can, with what you have, where you are.", "Theodore Roosevelt"],
 ["There is no use running; you must set off on time.", "Jean de La Fontaine"],
 ["God helps those who get up early.", "Spanish proverb"],
@@ -481,6 +504,7 @@ const QUOTES = [
 ["If you look the right way, you can see that the whole world is a garden.", "Frances Hodgson Burnett"],
 ["In three words I can sum up everything I've learned about life: it goes on.", "Robert Frost"],
 ["The brain is wider than the sky.", "Emily Dickinson"],
+["No hay belleza sin esfuerzo: lo bueno hay que trabajarlo.", "Baltasar Gracián", "There is no beauty without effort: good things need work."],
 ["It is only with the heart that one can see rightly; what is essential is invisible to the eye.", "Antoine de Saint-Exupéry"],
 ["A little consideration, a little thought for others, makes all the difference.", "A. A. Milne"],
 ["Diligence is the mother of good luck.", "Benjamin Franklin"],
@@ -491,6 +515,7 @@ const QUOTES = [
 ["By endurance we conquer.", "Ernest Shackleton"],
 ["Chase two rabbits and you will catch neither.", "Japanese proverb"],
 ["When you have faults, do not fear to abandon them.", "Confucius"],
+["Esfuerzo y talento: para llegar lejos hacen falta los dos.", "Baltasar Gracián", "Effort and talent: to go far, you need both."],
 ["Dost thou love life? Then do not squander time, for that's the stuff life is made of.", "Benjamin Franklin"],
 ["Kindness to others comes back to you.", "Japanese proverb"],
 ["Practice is the best of all instructors.", "Publilius Syrus"],
@@ -501,6 +526,7 @@ const QUOTES = [
 ["Whoever is happy will make others happy too.", "Anne Frank"],
 ["Come forth into the light of things, let Nature be your teacher.", "William Wordsworth"],
 ["Different, not less.", "Temple Grandin"],
+["Saber esperar es propio de los corazones grandes.", "Baltasar Gracián", "Knowing how to wait is the sign of a big heart."],
 ["It's a long road that has no turning.", "Proverb"],
 ["When you are in a hurry, take the long way round.", "Japanese proverb"],
 ["The journey of a thousand miles begins with a single step.", "Lao Tzu"],
@@ -510,6 +536,7 @@ const QUOTES = [
 ["Every artist was first an amateur.", "Ralph Waldo Emerson"],
 ["Send the child you love on a journey.", "Japanese proverb"],
 ["If you hear a voice within you say you cannot paint, then by all means paint, and that voice will be silenced.", "Vincent van Gogh"],
+["Piénsalo dos veces antes de hacerlo.", "Baltasar Gracián", "Think it over twice before you do it."],
 ["Necessity is the mother of invention.", "Proverb"],
 ["Be prepared, and you will have nothing to worry about.", "Japanese proverb"],
 ["Every day you learn something new.", "Spanish proverb"],
@@ -520,6 +547,7 @@ const QUOTES = [
 ["Search others for their virtues, thyself for thy vices.", "Benjamin Franklin"],
 ["Dripping water wears through stone.", "Chinese proverb"],
 ["You can't stay in your corner of the Forest waiting for others to come to you. You have to go to them sometimes.", "A. A. Milne"],
+["Conoce tu mejor cualidad y cuídala.", "Baltasar Gracián", "Know your best quality and look after it."],
 ["Three people thinking together are as wise as a sage.", "Japanese proverb"],
 ["Don't cry over spilt milk.", "Proverb"],
 ["When you know a thing, hold that you know it; when you do not know a thing, allow that you do not know it. This is knowledge.", "Confucius"],
@@ -529,6 +557,7 @@ const QUOTES = [
 ["Hope is the thing with feathers that perches in the soul.", "Emily Dickinson"],
 ["Life's most persistent and urgent question is: what are you doing for others?", "Martin Luther King Jr."],
 ["Time and tide wait for no one.", "Proverb"],
+["No exageres: exagerar le quita valor a la verdad.", "Baltasar Gracián", "Do not exaggerate: exaggerating takes value away from the truth."],
 ["Dare to be wise; begin!", "Horace"],
 ["Kindness costs nothing.", "Proverb"],
 ["The clever hawk hides its claws.", "Japanese proverb"],
@@ -539,6 +568,7 @@ const QUOTES = [
 ["Nobody is perfect.", "Chinese proverb"],
 ["Our greatest glory consists not in never falling, but in rising every time we fall.", "Oliver Goldsmith"],
 ["Finish each day and be done with it. You have done what you could.", "Ralph Waldo Emerson"],
+["En todo se puede encontrar algún consuelo.", "Baltasar Gracián", "In everything, you can find some comfort."],
 ["The mountain of books has a path, and hard work is the way up.", "Chinese proverb"],
 ["What you do makes a difference, and you have to decide what kind of difference you want to make.", "Jane Goodall"],
 ["Into each life some rain must fall.", "Henry Wadsworth Longfellow"],
@@ -549,6 +579,7 @@ const QUOTES = [
 ["After the rain comes fine weather.", "French proverb"],
 ["Every kid starts out as a natural-born scientist.", "Carl Sagan"],
 ["Rome wasn't built in a day.", "Proverb"],
+["Saber olvidar lo malo es una gran suerte.", "Baltasar Gracián", "Being able to forget bad things is a great piece of luck."],
 ["Little by little, one goes far.", "Spanish proverb"],
 ["If a child is to keep alive his inborn sense of wonder, he needs the companionship of at least one adult who can share it.", "Rachel Carson"],
 ["Hope for the best, and prepare for the worst.", "Proverb"],
@@ -558,6 +589,7 @@ const QUOTES = [
 ["There is nothing, absolutely nothing, half so much worth doing as simply messing about in boats.", "Kenneth Grahame"],
 ["Seeing is believing.", "Proverb"],
 ["While we teach, we learn.", "Seneca"],
+["Distingue a quien solo habla de quien hace.", "Baltasar Gracián", "Learn to tell those who only talk from those who act."],
 ["Better three hours too soon than a minute too late.", "William Shakespeare"],
 ["The superior man is modest in his speech, but exceeds in his actions.", "Confucius"],
 ["Either write things worth reading, or do things worth the writing.", "Benjamin Franklin"],
@@ -568,6 +600,7 @@ const QUOTES = [
 ["One child, one teacher, one book, one pen can change the world.", "Malala Yousafzai"],
 ["Think three times before you act.", "Chinese proverb"],
 ["To err is human, to forgive divine.", "Alexander Pope"],
+["Saber decir que no es tan importante como saber decir que sí.", "Baltasar Gracián", "Knowing how to say no is as important as knowing how to say yes."],
 ["A ship in harbour is safe, but that is not what ships are built for.", "John A. Shedd"],
 ["I keep six honest serving-men: their names are What and Why and When and How and Where and Who.", "Rudyard Kipling"],
 ["Keep your chin up.", "Proverb"],
@@ -577,6 +610,7 @@ const QUOTES = [
 ["Two heads are better than one.", "Proverb"],
 ["A thing of beauty is a joy for ever.", "John Keats"],
 ["Good medicine tastes bitter.", "Japanese proverb"],
+["No hagas un problema de lo que no lo es.", "Baltasar Gracián", "Do not make a problem out of something that is not one."],
 ["To thine own self be true.", "William Shakespeare"],
 ["Learning is like rowing upstream: not to advance is to drop back.", "Chinese proverb"],
 ["Variety is the spice of life.", "William Cowper"],
@@ -587,6 +621,7 @@ const QUOTES = [
 ["Easy does it.", "Proverb"],
 ["Don't leave for tomorrow what you can do today.", "Spanish proverb"],
 ["Learn by doing, not only by listening.", "Japanese proverb"],
+["Deja siempre a los demás con ganas de más.", "Baltasar Gracián", "Always leave others wanting more."],
 ["I've failed over and over and over again in my life. And that is why I succeed.", "Michael Jordan"],
 ["While I breathe, I hope.", "Latin proverb"],
 ["Lost time is never found again.", "Benjamin Franklin"],
@@ -597,6 +632,7 @@ const QUOTES = [
 ["Dripping water hollows out a stone.", "Ovid"],
 ["Each fall into a pit makes you a little wiser.", "Chinese proverb"],
 ["A rolling stone gathers no moss.", "Publilius Syrus"],
+["Las personas nacen sin pulir; aprender las hace mejores.", "Baltasar Gracián", "People are born unpolished; learning makes them better."],
 ["The day you decide to start is your lucky day.", "Japanese proverb"],
 ["I'm not afraid of storms, for I'm learning how to sail my ship.", "Louisa May Alcott"],
 ["Chance favours only the prepared mind.", "Louis Pasteur"],
@@ -606,6 +642,7 @@ const QUOTES = [
 ["When life gives you lemons, make lemonade.", "Proverb"],
 ["You'll never plough a field by turning it over in your mind.", "Irish proverb"],
 ["That's one small step for a man, one giant leap for mankind.", "Neil Armstrong"],
+["Siempre hay tiempo para decir una palabra, pero no para retirarla.", "Baltasar Gracián", "There is always time to say a word, but never to take it back."],
 ["Asking is a moment's embarrassment; not asking is a lifetime's.", "Japanese proverb"],
 ["If you shed tears when you miss the sun, you also miss the stars.", "Rabindranath Tagore"],
 ["When I walk along with two others, they may serve me as my teachers.", "Confucius"],
@@ -616,6 +653,7 @@ const QUOTES = [
 ["Practice makes the master.", "German proverb"],
 ["The best and most beautiful things in the world cannot be seen or even touched. They must be felt with the heart.", "Helen Keller"],
 ["When everyone adds wood, the flames rise high.", "Chinese proverb"],
+["No hables siempre de ti.", "Baltasar Gracián", "Do not always talk about yourself."],
 ["Where there's a will, there's a way.", "Proverb"],
 ["Like what you do, and then you will do your best.", "Katherine Johnson"],
 ["Curiouser and curiouser!", "Lewis Carroll"],
@@ -625,6 +663,7 @@ const QUOTES = [
 ["The only way to have a friend is to be one.", "Ralph Waldo Emerson"],
 ["However difficult life may seem, there is always something you can do and succeed at.", "Stephen Hawking"],
 ["Life is like riding a bicycle. To keep your balance you must keep moving.", "Albert Einstein"],
+["Lo importante no es cómo empiezas, sino cómo terminas.", "Baltasar Gracián", "What matters is not how you start, but how you finish."],
 ["Don't bite off more than you can chew.", "Proverb"],
 ["The important thing is not to stop questioning.", "Albert Einstein"],
 ["The best is the enemy of the good.", "Voltaire"],
@@ -635,6 +674,7 @@ const QUOTES = [
 ["Tomorrow is another day.", "Proverb"],
 ["Whoever has a friend has a treasure.", "Spanish proverb"],
 ["No human is limited.", "Eliud Kipchoge"],
+["Primero lo importante y después, si queda tiempo, lo demás.", "Baltasar Gracián", "First what matters, and then, if there is time, everything else."],
 ["Every path has a puddle.", "Proverb"],
 ["Be prepared.", "Robert Baden-Powell"],
 ["It is better to offer no excuse than a bad one.", "George Washington"],
@@ -645,6 +685,7 @@ const QUOTES = [
 ["One today is worth two tomorrows.", "Benjamin Franklin"],
 ["You must do the thing you think you cannot do.", "Eleanor Roosevelt"],
 ["They can because they think they can.", "Virgil"],
+["Mira por dentro: las cosas suelen ser distintas de lo que parecen.", "Baltasar Gracián", "Look inside: things are often different from how they seem."],
 ["Very little is needed to make a happy life.", "Marcus Aurelius"],
 ["Genius is one per cent inspiration and ninety-nine per cent perspiration.", "Thomas Edison"],
 ["What you do not want done to yourself, do not do to others.", "Confucius"],
@@ -654,6 +695,7 @@ const QUOTES = [
 ["Watch how others behave, and improve your own behaviour.", "Japanese proverb"],
 ["Have a heart that never hardens, and a temper that never tires, and a touch that never hurts.", "Charles Dickens"],
 ["Better safe than sorry.", "Proverb"],
+["Elige bien a tus amigos.", "Baltasar Gracián", "Choose your friends well."],
 ["In every walk with nature one receives far more than he seeks.", "John Muir"],
 ["No one knows what he can do till he tries.", "Publilius Syrus"],
 ["One good turn deserves another.", "Proverb"],
@@ -673,8 +715,8 @@ function quoteToday(){
 }
 function quoteHTML(){
   if (S.settings.quoteOn === false) return "";
-  const [t, a] = quoteToday();
-  return `<footer class="quote"><p>\u201C${esc(t)}\u201D</p>${a ? `<span>${esc(a)}</span>` : ""}</footer>`;
+  const [t, a, tr] = quoteToday();
+  return `<footer class="quote"><p>\u201C${esc(t)}\u201D</p>${tr ? `<p class="tr">(${esc(tr)})</p>` : ""}${a ? `<span>${esc(a)}</span>` : ""}</footer>`;
 }
 
 /* ---------- Data model ---------- */
@@ -1214,7 +1256,7 @@ function settingsHTML(){
     <div class="field"><span class="label">Quote of the day</span>
       <div class="seg"><button class="${st.quoteOn !== false ? "sel" : ""}" data-action="setQuote" data-v="1">Show</button><button class="${st.quoteOn === false ? "sel" : ""}" data-action="setQuote" data-v="0">Hide</button></div>
       <textarea class="textarea daysoff" id="quotes-own" placeholder="Be kind, be brave, be curious. - Mum">${esc(st.quotesText || "")}</textarea>
-      <span class="hint">365 built-in quotes for children, a different one each day, so none repeats within a year. Add your own above, one per line, with the author after a dash. Your own quotes show every third day, in turn.</span></div>
+      <span class="hint">403 built-in quotes for children, a different one each day, so none repeats within a year. Add your own above, one per line, with the author after a dash. Your own quotes show every third day, in turn.</span></div>
     <div class="field"><span class="label">Voice reminder before 09:45</span>
       <div class="seg"><button class="${st.voiceOn !== false ? "sel" : ""}" data-action="setVoice" data-v="1">On</button><button class="${st.voiceOn === false ? "sel" : ""}" data-action="setVoice" data-v="0">Off</button><button data-action="testVoice">Test voice</button></div>
       <span class="hint">Spoken at 10 and 5 minutes before 09:45, while this page is open on screen. Some browsers only allow sound after the screen has been tapped once.</span></div>
