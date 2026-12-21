@@ -1345,7 +1345,11 @@ function connect(){
 function remainingMs(){
   const t = S.settings.timeoutMin;
   if (!t || !S.lastActivity) return null;
-  return S.lastActivity + t * 60000 - Date.now();
+  // Morning window: ticks between 07:00 and 07:00 + timeout reset at 07:00 + timeout, not timeout after the last tick.
+  const a = new Date(S.lastActivity); a.setHours(7, 0, 0, 0);
+  const winEnd = a.getTime() + t * 60000;
+  const end = (S.lastActivity >= a.getTime() && S.lastActivity < winEnd) ? winEnd : S.lastActivity + t * 60000;
+  return end - Date.now();
 }
 function checkExpiry(){
   if (!ready || !S.settings.timeoutMin || !anyDone()) return;
