@@ -1412,7 +1412,7 @@ function todayHTML(){
   const wd = d.toLocaleDateString("en-GB", {weekday:"long"}), mo = d.toLocaleDateString("en-GB", {month:"long"});
   return `<div class="today-row"><span class="today-date">${wd} <b>${d.getDate()} ${mo}</b></span><span class="leave" data-leave></span><span class="wx" data-wx></span></div>`;
 }
-const LEAVE_H = 9, LEAVE_M = 45;
+const LEAVE_H = 8, LEAVE_M = 45;
 function updateLeave(){
   const now = new Date(), t = new Date(now); t.setHours(LEAVE_H, LEAVE_M, 0, 0);
   const ms = t - now;
@@ -1424,7 +1424,7 @@ function updateLeave(){
     if (ms <= 5 * 60000) cls += " soon";
     leaveVoice(ms);
   }
-  document.querySelectorAll("[data-leave]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; if (el.className !== cls) el.className = cls; el.title = "Time left until 09:45"; });
+  document.querySelectorAll("[data-leave]").forEach(el => { if (el.innerHTML !== html) el.innerHTML = html; if (el.className !== cls) el.className = cls; el.title = "Time left until 08:45"; });
 }
 function updateWeather(){
   const w = wxToday();
