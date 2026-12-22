@@ -1660,9 +1660,9 @@ function settingsHTML(){
       <div class="seg"><button class="${st.quoteOn !== false ? "sel" : ""}" data-action="setQuote" data-v="1">Show</button><button class="${st.quoteOn === false ? "sel" : ""}" data-action="setQuote" data-v="0">Hide</button></div>
       <textarea class="textarea daysoff" id="quotes-own" placeholder="Be kind, be brave, be curious. - Mum">${esc(st.quotesText || "")}</textarea>
       <span class="hint">799 built-in quotes for children, each with a short explanation, a different one each day, so none repeats within a year. Add your own above, one per line, with the author after a dash. Your own quotes show every third day, in turn.</span></div>
-    <div class="field"><span class="label">Voice reminder before 09:45</span>
+    <div class="field"><span class="label">Voice reminder before 08:45</span>
       <div class="seg"><button class="${st.voiceOn !== false ? "sel" : ""}" data-action="setVoice" data-v="1">On</button><button class="${st.voiceOn === false ? "sel" : ""}" data-action="setVoice" data-v="0">Off</button><button data-action="testVoice">Test voice</button></div>
-      <span class="hint">Spoken at 10 and 5 minutes before 09:45, while this page is open on screen. Some browsers only allow sound after the screen has been tapped once.</span></div>
+      <span class="hint">Spoken at 10 and 5 minutes before 08:45, while this page is open on screen. Some browsers only allow sound after the screen has been tapped once.</span></div>
     <div class="field"><span class="label">Edit lock</span>
       <div class="seg">${st.pin ? `<button data-action="setPin">Change PIN</button><button data-action="removePin">Remove PIN</button><button data-action="lockNow">Lock now</button>` : `<button data-action="setPin">Set PIN</button>`}</div>
       <span class="hint">${st.pin ? "On. Ticking items and resetting a checklist work without the PIN. Editing, creating, arranging, deleting and settings ask for it, then stay unlocked for 5 minutes." : "Off. Set a 4-digit PIN so children can tick items but cannot edit, delete or change settings."}</span></div>
