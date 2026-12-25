@@ -1274,13 +1274,15 @@ function setSync(v){
   if (dialogRefresh) dialogRefresh();
 }
 
+const HOLIDAY_LIST = {name:"Going on holiday", icon:"🧳", items:["Heaters off","Lights off","Water heater off or holiday mode","Water main closed","Gas closed","Oven and hob off","Unplug TV, chargers and small appliances","Washing machine and dishwasher empty","Fridge: no food that will spoil","Rubbish out","Plants watered","Windows closed","Blinds down","Passports and ID cards","Tickets and bookings","Wallet and cards","Phones and chargers","Medicines","Suitcases in the car","House keys","Alarm on","Door locked"]};
 const DEFAULT_LISTS = [
   {name:"Morning routine", icon:"☀️", items:["adri prepare breakfast","adri prepare coffee and tea","kids make the bed","kids Brush teeth, wash face","kids change clothes","kids eat breakfast",{text:"adri prepare snack", alt:{days:[2], text:"BIG SNACK (Roller)"}},"adri prepare water bottle","adri comb hairs","adri puts sunscreen",{text:"Anton Roller Skates", days:[2]},{text:"Anton Flute", days:[4]},{text:"Alex bag", days:[7]}]},
   {name:"Leaving the house", icon:"🔑", items:["Keys","Wallet","Phone","Laptop and charger","Lights off","Windows closed","Door locked"]},
-  {name:"Bedtime", icon:"🌙", items:["Kids pajamas","Kids brush teeth","School bags ready","Clothes for tomorrow","Phones charging","Front door locked"]}
+  {name:"Bedtime", icon:"🌙", items:["Kids pajamas","Kids brush teeth","School bags ready","Clothes for tomorrow","Phones charging","Front door locked"]},
+  HOLIDAY_LIST
 ];
 /* One-time additions to existing saved data (run once per browser, never re-added if deleted later) */
-const MIGRATIONS = ["anton-weekday-items", "alex-bag-week-start", "tuesday-big-snack", "anton-roller-2026-11-05", "big-snack-2026-11-05"];
+const MIGRATIONS = ["anton-weekday-items", "alex-bag-week-start", "tuesday-big-snack", "anton-roller-2026-11-05", "big-snack-2026-11-05", "holiday-list"];
 function migrate(){
   if (!S.migrations.includes("anton-weekday-items")) {
     commit(s => {
@@ -1324,6 +1326,13 @@ function migrate(){
       const it = l && l.items.find(i => /prepare snack/i.test(i.text));
       if (it && it.alt) it.alt.dates = normDates([...(it.alt.dates || []), "2026-11-05"]);
       s.migrations.push("big-snack-2026-11-05");
+    });
+  }
+  if (!S.migrations.includes("holiday-list")) {
+    commit(s => {
+      if (!s.lists.some(x => x.name.trim().toLowerCase() === HOLIDAY_LIST.name.toLowerCase()))
+        s.lists.push({id:uid(), name:HOLIDAY_LIST.name, icon:HOLIDAY_LIST.icon, items:HOLIDAY_LIST.items.map(text => ({id:uid(), text, done:false, doneAt:null, days:null}))});
+      s.migrations.push("holiday-list");
     });
   }
 }
